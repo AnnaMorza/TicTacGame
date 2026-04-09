@@ -158,8 +158,11 @@ PLAYER_PAGE = """
         }
         
         function connectWebSocket() {
+            // Определяем протокол: wss для HTTPS, ws для HTTP
+            const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+            
             // Подключаемся к серверу
-            ws = new WebSocket(`ws://${window.location.host}/ws_tic_tac_toe/${roomId || 'new'}/${playerName}`);
+            ws = new WebSocket(`${protocol}${window.location.host}/ws_tic_tac_toe/${roomId || 'new'}/${playerName}`);
             
             ws.onopen = () => {
                 console.log('Подключено к серверу');
@@ -553,10 +556,13 @@ def check_draw(board):
 # === ЗАПУСК ===
 if __name__ == "__main__":
     import uvicorn
+    import os
+    
+    port = int(os.environ.get("PORT", 8080))
     print("🚀 Запуск сервера Крестики-нолики...")
-    print("📱 Откройте в браузере: http://localhost:8080")
+    print(f"📱 Сервер запущен на порту {port}")
     print("🎮 Правила:")
     print("   1. Первый игрок создаёт комнату и получает код")
     print("   2. Второй игрок вводит код комнаты и подключается")
     print("   3. Игра начинается автоматически!")
-    uvicorn.run(app, host="0.0.0.0", port=8080)
+    uvicorn.run(app, host="0.0.0.0", port=port)
